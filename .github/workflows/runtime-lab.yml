@@ -1,0 +1,24 @@
+name: Runtime Lab macOS and iOS diagnostic
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: macos-15
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build device and run simulator diagnostic
+        run: |
+          mkdir runtime
+          unzip -q RuntimeLab-CloudSource.zip -d runtime
+          bash runtime/build.sh
+      - name: Upload actual outputs and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RuntimeLab-Cloud-Diagnostics
+          path: runtime/artifacts/
+          if-no-files-found: warn
+          retention-days: 5
